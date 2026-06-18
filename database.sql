@@ -1,9 +1,10 @@
 -- ============================================================
--- FILE: database.sql (Run this to set up the database)
+-- FILE: database.sql (Complete Database Setup)
 -- ============================================================
 -- TutorBhaiya Database Setup for SQL Injection Lab
 -- ============================================================
 
+-- Create the database if it doesn't exist
 CREATE DATABASE IF NOT EXISTS tutorbhaiya;
 USE tutorbhaiya;
 
@@ -42,9 +43,12 @@ INSERT INTO students (name, email, course) VALUES
 ('Nadia Sultana', 'nadia@email.com', 'Programming Fundamentals');
 
 -- ============================================================
--- Table: users (for login)
+-- Table: users (for login) 
+-- !!! FIXED: Ensured username column is created first !!!
 -- ============================================================
-CREATE TABLE IF NOT EXISTS users (
+DROP TABLE IF EXISTS users; -- Ensures a fresh start
+
+CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(100) NOT NULL,

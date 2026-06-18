@@ -1,9 +1,8 @@
 <?php
 // ============================================================
-// FILE: index.php (Main Landing Page with SQLi)
+// FILE: index.php (Redesigned Beautiful Landing Page)
 // ============================================================
 // TutorBhaiya - Learning Management System
-// Contains multiple SQL injection vulnerabilities
 // ============================================================
 include 'config/database.php';
 session_start();
@@ -16,467 +15,500 @@ session_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TutorBhaiya · Learn & Grow</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #e74c3c;
+            --primary-light: #f1948a;
+            --secondary: #2c3e50;
+            --bg-color: #f9f9fa;
+            --text-dark: #1a1a1a;
+            --text-gray: #6b7280;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --card-hover: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Inter', sans-serif;
         }
+
         body {
-            background: #f0f4f9;
-            color: #1e293b;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            overflow-x: hidden;
         }
+
+        a { text-decoration: none; color: inherit; }
 
         /* ===== NAVBAR ===== */
         .navbar {
-            background: #0a1e33;
-            padding: 1rem 2rem;
+            background: #ffffff;
+            padding: 1rem 2.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
             position: sticky;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.03);
         }
+
         .navbar .logo {
-            color: #fff;
-            font-size: 1.8rem;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            text-decoration: none;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #000;
         }
+
         .navbar .logo i {
-            color: #fbbf24;
-            font-size: 2rem;
+            color: var(--primary);
+            font-size: 1.6rem;
+            background: #ffeceb;
+            padding: 6px;
+            border-radius: 8px;
         }
+
         .navbar .logo span {
-            color: #fbbf24;
+            color: var(--primary);
         }
+
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            flex-wrap: wrap;
+            gap: 1.5rem;
         }
+
         .nav-links a {
-            color: #cbd5e1;
-            text-decoration: none;
-            padding: 0.5rem 1rem;
-            border-radius: 30px;
+            color: var(--secondary);
             font-weight: 500;
-            transition: all 0.3s ease;
             font-size: 0.95rem;
+            transition: color 0.3s ease;
         }
+
         .nav-links a:hover {
-            color: #fbbf24;
-            background: rgba(251, 191, 36, 0.1);
+            color: var(--primary);
         }
-        .nav-links a.active {
-            color: #0a1e33;
-            background: #fbbf24;
-        }
-        .nav-links a.active:hover {
-            background: #fcd34d;
-        }
-        .nav-links .btn-nav {
-            background: #fbbf24;
-            border: none;
-            padding: 0.5rem 1.5rem;
-            border-radius: 30px;
+
+        .btn-nav {
+            background: var(--primary);
+            color: white !important;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
             font-weight: 600;
-            color: #0a1e33;
-            cursor: pointer;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(231, 76, 60, 0.2);
         }
-        .nav-links .btn-nav:hover {
-            background: #fcd34d;
+
+        .btn-nav:hover {
             transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.3);
+            background: #c0392b !important;
         }
-        .nav-links .user-badge {
-            background: rgba(251, 191, 36, 0.15);
-            color: #fbbf24;
-            padding: 0.3rem 1rem;
-            border-radius: 30px;
+
+        .user-badge {
+            background: #f1f3f5;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
             font-size: 0.85rem;
             display: flex;
             align-items: center;
             gap: 6px;
-            border: 1px solid rgba(251, 191, 36, 0.2);
-        }
-        .nav-links .user-badge i {
-            font-size: 0.9rem;
+            color: var(--secondary);
         }
 
-        /* ===== HERO ===== */
+        /* ===== HERO SECTION ===== */
         .hero {
-            background: linear-gradient(135deg, #0a1e33 0%, #1a3a5e 50%, #2a4a6e 100%);
-            color: white;
-            padding: 4rem 0;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle at 30% 50%, rgba(251, 191, 36, 0.05) 0%, transparent 50%);
-            animation: heroGlow 10s ease-in-out infinite alternate;
-        }
-        @keyframes heroGlow {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(10%, 10%); }
-        }
-        .hero .container {
-            position: relative;
-            z-index: 1;
-        }
-        .hero h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-        .hero h1 span {
-            color: #fbbf24;
-            position: relative;
-        }
-        .hero h1 span::after {
-            content: '';
-            position: absolute;
-            bottom: 2px;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: #fbbf24;
-            border-radius: 4px;
-        }
-        .hero p {
-            font-size: 1.2rem;
-            opacity: 0.9;
-            margin: 1rem 0;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            line-height: 1.6;
-        }
-        .stats {
+            padding: 5rem 2rem;
             display: flex;
             justify-content: center;
-            gap: 4rem;
-            flex-wrap: wrap;
-            margin: 2.5rem 0;
-        }
-        .stats .stat-item {
-            text-align: center;
-        }
-        .stats .num {
-            font-size: 2.8rem;
-            font-weight: 800;
-            color: #fbbf24;
-            display: block;
-        }
-        .stats .label {
-            font-size: 0.9rem;
-            opacity: 0.8;
-            margin-top: 0.2rem;
+            align-items: center;
+            background: #ffffff;
         }
 
-        /* ===== CONTAINER ===== */
+        .hero-container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-content {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: #fff2f0;
+            color: var(--primary);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .hero-content h1 {
+            font-size: 3.2rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        .hero-content h1 .highlight {
+            color: var(--primary);
+        }
+
+        .hero-content p {
+            font-size: 1.1rem;
+            color: var(--text-gray);
+            max-width: 450px;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-hero {
+            display: inline-block;
+            padding: 0.8rem 2.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-hero-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-hero-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-hero-secondary {
+            background: transparent;
+            color: var(--secondary);
+            border: 2px solid #e5e7eb;
+        }
+
+        .btn-hero-secondary:hover {
+            border-color: var(--secondary);
+            background: #f8f9fa;
+        }
+
+        .hero-image {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero-image img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            object-fit: cover;
+        }
+
+        /* ===== TRUSTED PARTNERS ===== */
+        .partners {
+            background: #ffffff;
+            padding: 2rem 2rem;
+            text-align: center;
+            border-top: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .partners p {
+            color: var(--text-gray);
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .partner-logos {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 3rem;
+            opacity: 0.6;
+        }
+
+        .partner-logos i {
+            font-size: 2.5rem;
+            color: var(--secondary);
+        }
+
+        /* ===== CARDS SECTION ===== */
         .container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 4rem 2rem;
         }
 
-        .section-title {
-            font-size: 2rem;
-            margin: 2.5rem 0 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 700;
-        }
-        .section-title i {
-            color: #fbbf24;
-            font-size: 1.8rem;
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
         }
 
-        /* ===== CARDS ===== */
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+
+        .section-header p {
+            color: var(--text-gray);
+            margin-top: 0.5rem;
+        }
+
         .card-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
+            gap: 2rem;
         }
+
         .card {
             background: white;
-            padding: 2rem;
-            border-radius: 20px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            border: 1px solid #e2e8f0;
-            transition: all 0.3s ease;
-            text-align: center;
-        }
-        .card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
-        }
-        .card i {
-            font-size: 2.5rem;
-            color: #0a1e33;
-            margin-bottom: 0.8rem;
-            background: #f0f4f9;
-            padding: 0.8rem;
+            padding: 2.5rem 2rem;
             border-radius: 16px;
+            text-align: center;
             transition: all 0.3s ease;
+            border: 1px solid transparent;
         }
-        .card:hover i {
-            background: #fbbf24;
-            color: #0a1e33;
-            transform: scale(1.05);
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--card-hover);
+            border-color: #f0f0f0;
         }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: #fce9e8;
+            color: var(--primary);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 1.2rem;
+        }
+
         .card h3 {
-            font-size: 1.1rem;
-            margin-bottom: 0.3rem;
-            font-weight: 600;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
         }
+
         .card p {
-            color: #64748b;
+            color: var(--text-gray);
             font-size: 0.95rem;
             line-height: 1.5;
         }
 
-        /* ===== VULN SECTION ===== */
-        .vuln-section {
+        /* ===== INSTRUCTOR SECTION ===== */
+        .instructor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .instructor-card {
             background: white;
-            border-radius: 24px;
-            padding: 2.5rem;
-            margin: 2.5rem 0;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-            border: 1px solid #e9edf4;
-            transition: all 0.3s ease;
-        }
-        .vuln-section:hover {
-            border-color: #fbbf24;
-        }
-        .vuln-header {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            align-items: center;
-            margin-bottom: 0.5rem;
-        }
-        .vuln-header h2 {
-            font-size: 1.8rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .vuln-header h2 i {
-            color: #fbbf24;
-        }
-
-        .vuln-badge {
-            background: #fef3c7;
-            color: #92400e;
-            padding: 0.3rem 1.2rem;
-            border-radius: 40px;
-            font-size: 0.8rem;
-            display: inline-block;
-            border: 1px dashed #d97706;
-            font-weight: 600;
-        }
-        .vuln-badge i {
-            margin-right: 6px;
-        }
-
-        .search-box {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            margin: 1.2rem 0;
-        }
-        .search-box input {
-            flex: 1;
-            min-width: 200px;
-            padding: 0.8rem 1.2rem;
-            border: 2px solid #d1d9e6;
-            border-radius: 40px;
-            font-size: 1rem;
-            outline: none;
-            transition: all 0.3s ease;
-            background: #f8fafc;
-        }
-        .search-box input:focus {
-            border-color: #fbbf24;
-            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.15);
-            background: white;
-        }
-        .search-box button {
-            background: #0a1e33;
-            color: white;
-            border: none;
-            padding: 0.8rem 2rem;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .search-box button:hover {
-            background: #1a3a5e;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(10, 30, 51, 0.2);
-        }
-
-        .result-item {
-            background: #f8faff;
-            padding: 1rem 1.5rem;
-            border-radius: 14px;
-            border-left: 5px solid #fbbf24;
-            margin: 0.6rem 0;
-            transition: all 0.3s ease;
-        }
-        .result-item:hover {
-            background: #fef9e7;
-            transform: translateX(4px);
-        }
-
-        .query-box {
-            background: #f1f5f9;
-            padding: 0.8rem 1.2rem;
-            border-radius: 12px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.85rem;
-            margin: 0.8rem 0;
-            color: #b45309;
-            border: 1px solid #e2e8f0;
-            overflow-x: auto;
-        }
-        .query-box i {
-            margin-right: 6px;
-        }
-
-        .payload-section {
-            background: #fef9e7;
-            border: 1px solid #fcd34d;
             border-radius: 16px;
-            padding: 1rem 1.5rem;
-            margin-top: 1.5rem;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--card-shadow);
         }
-        .payload-section p {
+
+        .instructor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--card-hover);
+        }
+
+        .instructor-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #ffeceb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary);
+            font-weight: 600;
+            overflow: hidden;
+        }
+
+        .instructor-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .instructor-info h4 {
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .instructor-info p {
+            color: var(--text-gray);
             font-size: 0.9rem;
-            color: #78350f;
-            font-weight: 500;
         }
-        .payload-section code {
-            background: #fef3c7;
-            padding: 0.2rem 0.6rem;
-            border-radius: 6px;
+
+        .instructor-info span {
             display: inline-block;
-            margin: 0.2rem;
-            font-size: 0.85rem;
-            border: 1px solid #fcd34d;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .payload-section code:hover {
-            background: #fbbf24;
-            transform: scale(1.02);
+            background: #f1f3f5;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            margin-top: 0.3rem;
+            color: var(--secondary);
         }
 
         /* ===== FOOTER ===== */
         footer {
-            text-align: center;
-            padding: 2.5rem 0;
-            color: #64748b;
-            border-top: 1px solid #e2e8f0;
+            background: #111827;
+            color: #f9fafb;
+            padding: 4rem 2rem 1rem;
             margin-top: 2rem;
-            background: white;
-            border-radius: 24px 24px 0 0;
         }
-        footer .footer-links {
-            display: flex;
-            justify-content: center;
-            gap: 2rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
         }
-        footer .footer-links span {
+
+        .footer-col h5 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-col ul li a {
+            color: #9ca3af;
+            transition: color 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .footer-col ul li a:hover {
+            color: white;
+        }
+
+        .footer-brand {
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-        footer .footer-links i {
-            color: #fbbf24;
-        }
-        footer .security-badge {
-            display: inline-block;
-            background: #fef3c7;
-            padding: 0.3rem 1rem;
-            border-radius: 30px;
-            font-size: 0.8rem;
-            color: #92400e;
-            border: 1px dashed #d97706;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: white;
+            margin-bottom: 0.5rem;
         }
 
-        /* ===== RESPONSIVE ===== */
+        .footer-brand i {
+            color: var(--primary);
+        }
+
+        .footer-brand span {
+            color: var(--primary);
+        }
+
+        .footer-col p {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            width: 36px;
+            height: 36px;
+            background: #1f2937;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            color: #f9fafb;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            border-top: 1px solid #1f2937;
+            padding-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+
         @media (max-width: 768px) {
             .navbar {
                 flex-direction: column;
-                padding: 1rem;
+                gap: 1rem;
             }
             .nav-links {
+                flex-wrap: wrap;
                 justify-content: center;
-                gap: 0.3rem;
             }
-            .nav-links a {
-                padding: 0.4rem 0.8rem;
-                font-size: 0.85rem;
+            .hero-content h1 {
+                font-size: 2.5rem;
             }
-            .hero h1 {
-                font-size: 2.2rem;
+            .hero-image img {
+                max-width: 100%;
             }
-            .stats {
-                gap: 2rem;
+            .partner-logos {
+                gap: 1.5rem;
             }
-            .stats .num {
+            .partner-logos i {
                 font-size: 2rem;
-            }
-            .vuln-section {
-                padding: 1.5rem;
-            }
-            .section-title {
-                font-size: 1.5rem;
-            }
-        }
-        @media (max-width: 480px) {
-            .container {
-                padding: 0 12px;
-            }
-            .card-grid {
-                grid-template-columns: 1fr;
-            }
-            .search-box input {
-                min-width: 100%;
-            }
-            .search-box button {
-                width: 100%;
-                justify-content: center;
             }
         }
     </style>
@@ -490,212 +522,181 @@ session_start();
         Tutor<span>Bhaiya</span>
     </a>
     <div class="nav-links">
-        <a href="index.php" class="active"><i class="fas fa-home"></i> Home</a>
-        <a href="courses.php"><i class="fas fa-book"></i> Courses</a>
-        <a href="faculty.php"><i class="fas fa-chalkboard-teacher"></i> Faculty</a>
+        <a href="index.php">Home</a>
+        <a href="courses.php">Courses</a>
+        <a href="faculty.php">Instructors</a>
         <?php if(isset($_SESSION['username'])): ?>
-            <a href="dashboard.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-            <a href="profile.php"><i class="fas fa-user"></i> Profile</a>
+            <a href="dashboard.php">Dashboard</a>
             <?php if(isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
-                <a href="admin.php"><i class="fas fa-user-shield"></i> Admin</a>
+                <a href="admin.php">Admin</a>
             <?php endif; ?>
             <span class="user-badge">
                 <i class="fas fa-user-circle"></i>
                 <?php echo htmlspecialchars($_SESSION['username']); ?>
             </span>
-            <a href="logout.php" style="color: #f87171;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="logout.php" style="color: #f87171;">Logout</a>
         <?php else: ?>
-            <a href="login.php"><i class="fas fa-sign-in-alt"></i> Login</a>
-            <button class="btn-nav">Get Started</button>
+            <a href="login.php">Login</a>
+            <a href="signup.php" class="btn-nav">Get Started</a>
         <?php endif; ?>
     </div>
 </nav>
 
-<!-- ===== HERO ===== -->
+<!-- ===== HERO SECTION ===== -->
 <section class="hero">
-    <div class="container">
-        <h1>Learn with <span>TutorBhaiya</span></h1>
-        <p>Live classes · HD recordings · smart exams · doubt support — all in one platform.</p>
-        <div class="stats">
-            <div class="stat-item">
-                <span class="num">50K+</span>
-                <span class="label">Active Learners</span>
+    <div class="hero-container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-fire"></i> Most Trusted Learning Platform
             </div>
-            <div class="stat-item">
-                <span class="num">200+</span>
-                <span class="label">Expert Courses</span>
+            <h1>Learning is the <br><span class="highlight">Smartest Investment</span></h1>
+            <p>Master skills in data science, AI, web development, and more with industry-leading instructors.</p>
+            <div class="hero-buttons">
+                <a href="signup.php" class="btn-hero btn-hero-primary">Start Learning Today</a>
+                <a href="#" class="btn-hero btn-hero-secondary">Explore Courses</a>
             </div>
-            <div class="stat-item">
-                <span class="num">92%</span>
-                <span class="label">Placement Rate</span>
-            </div>
+        </div>
+        <div class="hero-image">
+            <!-- Image from your assets folder -->
+            <img src="assets/hero.jpg" alt="Students collaborating">
         </div>
     </div>
 </section>
 
-<!-- ===== MAIN CONTENT ===== -->
-<div class="container">
-
-    <div class="section-title">
-        <i class="fas fa-cogs"></i> What Online Students Get
+<!-- ===== TRUSTED PARTNERS ===== -->
+<section class="partners">
+    <p>Trusted by students & professionals from top universities</p>
+    <div class="partner-logos">
+        <i class="fas fa-university"></i>
+        <i class="fas fa-laptop-code"></i>
+        <i class="fas fa-chart-line"></i>
+        <i class="fas fa-robot"></i>
+        <i class="fas fa-cloud"></i>
     </div>
+</section>
+
+<!-- ===== FEATURES SECTION ===== -->
+<div class="container">
+    <div class="section-header">
+        <h2>Why TutorBhaiya?</h2>
+        <p>Get access to the best learning experience from anywhere.</p>
+    </div>
+
     <div class="card-grid">
         <div class="card">
-            <i class="fas fa-video"></i>
-            <h3>Live Classes</h3>
-            <p>Interactive sessions with expert faculty</p>
+            <div class="card-icon"><i class="fas fa-video"></i></div>
+            <h3>Live Interactive Classes</h3>
+            <p>Learn directly from experts in real-time with Q&A sessions.</p>
         </div>
         <div class="card">
-            <i class="fas fa-play-circle"></i>
-            <h3>HD Recordings</h3>
-            <p>Watch anytime, anywhere</p>
+            <div class="card-icon"><i class="fas fa-clock"></i></div>
+            <h3>Recorded Lectures</h3>
+            <p>Access HD recordings of every class, available 24/7 for review.</p>
         </div>
         <div class="card">
-            <i class="fas fa-brain"></i>
-            <h3>Smart Exams</h3>
-            <p>AI-powered tests & performance insights</p>
+            <div class="card-icon"><i class="fas fa-users"></i></div>
+            <h3>Community Support</h3>
+            <p>Join a community of learners and get help whenever you need it.</p>
         </div>
         <div class="card">
-            <i class="fas fa-headset"></i>
-            <h3>Doubt Support</h3>
-            <p>24/7 assistance for your queries</p>
+            <div class="card-icon"><i class="fas fa-certificate"></i></div>
+            <h3>Certifications</h3>
+            <p>Earn industry-recognized certificates upon course completion.</p>
         </div>
     </div>
+</div>
 
-    <!-- ============================================================ -->
-    <!-- ===== SQL INJECTION VULNERABILITY #1: Integer-based ===== -->
-    <!-- ============================================================ -->
-    <div class="vuln-section">
-        <div class="vuln-header">
-            <h2><i class="fas fa-chalkboard-teacher"></i> Faculty Directory</h2>
-            <span class="vuln-badge"><i class="fas fa-exclamation-triangle"></i> SQLi Vulnerable</span>
+<!-- ===== TOP INSTRUCTORS SECTION ===== -->
+<div class="container" style="padding-top: 0;">
+    <div class="section-header">
+        <h2>Learn from the Best</h2>
+        <p>Our instructors are leaders in their fields.</p>
+    </div>
+    <div class="instructor-grid">
+        <div class="instructor-card">
+            <div class="instructor-avatar">
+                <!-- Image from your assets folder -->
+                <img src="assets/instructor1.jpg" alt="Rahul Sharma">
+            </div>
+            <div class="instructor-info">
+                <h4>Rahul Sharma</h4>
+                <p>Data Science Expert</p>
+                <span>Ex-Google</span>
+            </div>
         </div>
-        <p style="color:#64748b; margin-top:0.2rem;">
-            Search faculty by ID — <strong>Try: <code style="background:#eef2f6;padding:0.2rem 0.6rem;border-radius:8px;">1 OR 1=1</code></strong>
-        </p>
-
-        <form method="GET" action="" class="search-box">
-            <input type="text" name="id" placeholder="Enter faculty ID..." value="<?php echo isset($_GET['id']) ? htmlspecialchars($_GET['id']) : ''; ?>">
-            <button type="submit"><i class="fas fa-search"></i> Search</button>
-        </form>
-
-        <?php
-        // ============================================================
-        // VULNERABILITY: Integer-based SQL Injection
-        // No sanitization, direct concatenation
-        // ============================================================
-        if (isset($_GET['id']) && !empty($_GET['id'])) {
-            $id = $_GET['id'];
-            $query = "SELECT * FROM faculty WHERE id = $id";
-            
-            echo '<div class="query-box">';
-            echo '<i class="fas fa-database"></i> Query: ' . htmlspecialchars($query);
-            echo '</div>';
-            
-            $result = mysqli_query($conn, $query);
-            
-            if ($result) {
-                if (mysqli_num_rows($result) > 0) {
-                    echo '<div style="margin-top:1.2rem;">';
-                    while ($row = mysqli_fetch_assoc($result)) {
-                        echo '<div class="result-item">';
-                        echo '<strong>ID:</strong> ' . $row['id'] . ' &nbsp;|&nbsp; ';
-                        echo '<strong>Name:</strong> ' . $row['name'] . ' &nbsp;|&nbsp; ';
-                        echo '<strong>Designation:</strong> ' . $row['designation'];
-                        echo '</div>';
-                    }
-                    echo '</div>';
-                } else {
-                    echo '<p style="color:#64748b; margin-top:1rem;"><i class="fas fa-info-circle"></i> No faculty members found.</p>';
-                }
-            } else {
-                echo '<div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:12px;padding:0.8rem 1.2rem;margin-top:1rem;font-family:monospace;font-size:0.85rem;color:#991b1b;"><i class="fas fa-bug"></i> <strong>SQL Error:</strong> ' . mysqli_error($conn) . '</div>';
-            }
-        }
-        ?>
-
-        <div class="payload-section">
-            <p><i class="fas fa-lightbulb" style="color:#d97706;"></i> <strong>SQLi Payloads to try:</strong></p>
-            <code>1 OR 1=1</code>
-            <code>1 UNION SELECT 1,2,3</code>
-            <code>1 AND 1=2</code>
+        <div class="instructor-card">
+            <div class="instructor-avatar">
+                <!-- Image from your assets folder -->
+                <img src="assets/instructor2.jpg" alt="Priya Singh">
+            </div>
+            <div class="instructor-info">
+                <h4>Priya Singh</h4>
+                <p>Full-Stack Developer</p>
+                <span>10+ Years</span>
+            </div>
+        </div>
+        <div class="instructor-card">
+            <div class="instructor-avatar">
+                <!-- Image from your assets folder -->
+                <img src="assets/instructor3.jpg" alt="Dr. Arjun Mehta">
+            </div>
+            <div class="instructor-info">
+                <h4>Dr. Arjun Mehta</h4>
+                <p>AI & Machine Learning</p>
+                <span>PhD, MIT</span>
+            </div>
         </div>
     </div>
-
-    <!-- ============================================================ -->
-    <!-- ===== SQL INJECTION VULNERABILITY #2: String-based ===== -->
-    <!-- ============================================================ -->
-    <div class="vuln-section">
-        <div class="vuln-header">
-            <h2><i class="fas fa-users"></i> Student Directory</h2>
-            <span class="vuln-badge"><i class="fas fa-exclamation-triangle"></i> SQLi Vulnerable</span>
-        </div>
-        <p style="color:#64748b; margin-top:0.2rem;">
-            Search students by name — <strong>Try: <code style="background:#eef2f6;padding:0.2rem 0.6rem;border-radius:8px;">' OR '1'='1</code></strong>
-        </p>
-
-        <form method="GET" action="" class="search-box">
-            <input type="text" name="student" placeholder="Enter student name..." value="<?php echo isset($_GET['student']) ? htmlspecialchars($_GET['student']) : ''; ?>">
-            <button type="submit"><i class="fas fa-search"></i> Search</button>
-        </form>
-
-        <?php
-        // ============================================================
-        // VULNERABILITY: String-based SQL Injection
-        // No escaping, direct concatenation with quotes
-        // ============================================================
-        if (isset($_GET['student']) && !empty($_GET['student'])) {
-            $student = $_GET['student'];
-            $query = "SELECT * FROM students WHERE name LIKE '%$student%'";
-            
-            echo '<div class="query-box">';
-            echo '<i class="fas fa-database"></i> Query: ' . htmlspecialchars($query);
-            echo '</div>';
-            
-            $result = mysqli_query($conn, $query);
-            
-            if ($result) {
-                if (mysqli_num_rows($result) > 0) {
-                    echo '<div style="margin-top:1.2rem;">';
-                    while ($row = mysqli_fetch_assoc($result)) {
-                        echo '<div class="result-item">';
-                        echo '<strong>ID:</strong> ' . $row['id'] . ' &nbsp;|&nbsp; ';
-                        echo '<strong>Name:</strong> ' . $row['name'] . ' &nbsp;|&nbsp; ';
-                        echo '<strong>Course:</strong> ' . $row['course'] . ' &nbsp;|&nbsp; ';
-                        echo '<strong>Email:</strong> ' . $row['email'];
-                        echo '</div>';
-                    }
-                    echo '</div>';
-                } else {
-                    echo '<p style="color:#64748b; margin-top:1rem;"><i class="fas fa-info-circle"></i> No students found.</p>';
-                }
-            } else {
-                echo '<div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:12px;padding:0.8rem 1.2rem;margin-top:1rem;font-family:monospace;font-size:0.85rem;color:#991b1b;"><i class="fas fa-bug"></i> <strong>SQL Error:</strong> ' . mysqli_error($conn) . '</div>';
-            }
-        }
-        ?>
-
-        <div class="payload-section">
-            <p><i class="fas fa-lightbulb" style="color:#d97706;"></i> <strong>String-based SQLi Payloads:</strong></p>
-            <code>' OR '1'='1</code>
-            <code>admin' -- </code>
-            <code>' UNION SELECT 1,2,3,4 -- </code>
-        </div>
-    </div>
-
 </div>
 
 <!-- ===== FOOTER ===== -->
 <footer>
-    <div class="container">
-        <div class="footer-links">
-            <span><i class="fas fa-graduation-cap"></i> 50K+ Learners</span>
-            <span><i class="fas fa-certificate"></i> 15K+ Certificates</span>
-            <span><i class="fas fa-rocket"></i> 92% Placement</span>
-            <span><i class="fas fa-shield-alt"></i> Secure Learning</span>
+    <div class="footer-container">
+        <div>
+            <div class="footer-brand">
+                <i class="fas fa-graduation-cap"></i>
+                Tutor<span>Bhaiya</span>
+            </div>
+            <p>Empowering the next generation of learners with high-quality, accessible education.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
         </div>
-        <p style="margin-bottom: 0.5rem;">&copy; 2026 TutorBhaiya · Built for Cybersecurity Lab</p>
-        <span class="security-badge"><i class="fas fa-exclamation-triangle"></i> SQL Injection Demo — Educational Purpose Only</span>
+        <div class="footer-col">
+            <h5>Platform</h5>
+            <ul>
+                <li><a href="#">All Courses</a></li>
+                <li><a href="#">Instructors</a></li>
+                <li><a href="#">Pricing</a></li>
+                <li><a href="#">Reviews</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h5>Company</h5>
+            <ul>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Careers</a></li>
+                <li><a href="#">Blog</a></li>
+                <li><a href="#">Press</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h5>Support</h5>
+            <ul>
+                <li><a href="#">Help Center</a></li>
+                <li><a href="#">Contact Us</a></li>
+                <li><a href="#">Terms of Service</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 TutorBhaiya. All rights reserved.</span>
+        <span>Made with <i class="fas fa-heart" style="color: var(--primary);"></i> for learners</span>
     </div>
 </footer>
 
