@@ -130,7 +130,7 @@ if ($all_courses_result) {
 
         /* ===== CONTAINER ===== */
         .container {
-            max-width: 1100px;
+            max-width: 1980px;
             margin: 0 auto;
             padding: 2rem 2rem;
             flex: 1;
@@ -208,7 +208,7 @@ if ($all_courses_result) {
 
         .search-box input {
             flex: 1;
-            min-width: 200px;
+            min-width: 400px;
             padding: 0.8rem 1.2rem;
             border: 2px solid #e5e7eb;
             border-radius: 50px;
@@ -269,15 +269,21 @@ if ($all_courses_result) {
             margin-top: 1.5rem;
         }
 
+        @media (min-width: 1200px) {
+            .course-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
         .course-card {
             background: white;
-            padding: 1.5rem;
             border-radius: 16px;
             border: 1px solid #f0f0f0;
             box-shadow: var(--card-shadow);
             transition: all 0.3s ease;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
 
         .course-card:hover {
@@ -285,28 +291,52 @@ if ($all_courses_result) {
             box-shadow: var(--card-hover);
             border-color: var(--primary);
         }
+        
+        .course-card-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+        
+        .course-card-content {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
 
         .course-card .course-id {
             display: inline-block;
             background: #f1f3f5;
-            padding: 0.2rem 0.8rem;
+            padding: 0.2rem 0.6rem;
             border-radius: 20px;
             font-size: 0.75rem;
             color: var(--text-gray);
-            align-self: flex-start;
-            margin-bottom: 0.8rem;
+            margin-bottom: 0;
+        }
+
+        .course-price {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.15rem;
         }
 
         .course-card h3 {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: 700;
             color: var(--secondary);
-            margin-bottom: 0.4rem;
+            margin: 0.6rem 0 0.4rem 0;
+            line-height: 1.4;
+            min-height: 2.8rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .course-card .category {
             color: var(--text-gray);
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             margin-bottom: 0.8rem;
             display: flex;
             align-items: center;
@@ -315,18 +345,39 @@ if ($all_courses_result) {
 
         .course-card .category i {
             color: var(--primary);
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
 
         .course-card .instructor {
             color: #9ca3af;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             margin-top: auto;
             padding-top: 0.8rem;
             border-top: 1px solid #f3f4f6;
             display: flex;
             align-items: center;
             gap: 6px;
+            margin-bottom: 0.8rem;
+        }
+        
+        .btn-card-details {
+            display: block;
+            text-align: center;
+            background: transparent;
+            border: 2px solid #e5e7eb;
+            color: var(--secondary);
+            padding: 0.6rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+        
+        .btn-card-details:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
         }
 
         /* ===== SEARCH RESULTS ===== */
@@ -596,7 +647,7 @@ if ($all_courses_result) {
     <div class="search-wrapper">
         <div class="search-header">
             <h3><i class="fas fa-search"></i> Search Courses</h3>
-            <span class="vuln-badge"><i class="fas fa-exclamation-triangle"></i> SQLi Lab</span>
+           
         </div>
         
         <form method="GET" class="search-box">
@@ -613,23 +664,15 @@ if ($all_courses_result) {
         <?php
         // ============================================================
         // Check if search parameter exists
-        // ============================================================
         if (isset($_GET['course_search']) && !empty($_GET['course_search'])) {
             $search = $_GET['course_search'];
-            
-            // ============================================================
-            // VULNERABILITY: SQL Injection in Course Search
-            // ============================================================
+     
             $query = "SELECT * FROM courses WHERE title LIKE '%$search%' OR category LIKE '%$search%'";
-            // ============================================================
-            
-            echo '<div class="query-box">';
-            echo '<i class="fas fa-database"></i> Query: ' . htmlspecialchars($query);
-            echo '</div>';
-            
+            echo '<h2>Search results for: ' . $search . '</h2>';
             $result = mysqli_query($conn, $query);
-            
+         
             if ($result) {
+                
                 $num_rows = mysqli_num_rows($result);
                 ?>
                 
@@ -643,10 +686,17 @@ if ($all_courses_result) {
                     <div class="course-grid">
                         <?php while ($row = mysqli_fetch_assoc($result)): ?>
                             <div class="course-card">
-                                <span class="course-id">ID: <?php echo $row['id']; ?></span>
-                                <h3><?php echo htmlspecialchars($row['title']); ?></h3>
-                                <div class="category"><i class="fas fa-tag"></i> <?php echo htmlspecialchars($row['category']); ?></div>
-                                <div class="instructor"><i class="fas fa-user-tie"></i> Instructor ID: <?php echo $row['instructor_id']; ?></div>
+                                <img src="assets/course<?php echo (($row['id'] - 1) % 6) + 1; ?>.jpg" alt="<?php echo htmlspecialchars($row['title']); ?>" class="course-card-img">
+                                <div class="course-card-content">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+                                       
+                                        <span class="course-price">$<?php echo number_format($row['price'], 2); ?></span>
+                                    </div>
+                                    <h3><?php echo htmlspecialchars($row['title']); ?></h3>
+                                    <div class="category"><i class="fas fa-tag"></i> <?php echo htmlspecialchars($row['category']); ?></div>
+                                    <div class="instructor"><i class="fas fa-user-tie"></i> Instructor ID: <?php echo $row['instructor_id']; ?></div>
+                                    <a href="course_details.php?id=<?php echo $row['id']; ?>" class="btn-card-details">View Details <i class="fas fa-arrow-right"></i></a>
+                                </div>
                             </div>
                         <?php endwhile; ?>
                     </div>
@@ -661,21 +711,15 @@ if ($all_courses_result) {
                 
                 <?php
             } else {
-                echo '<div class="sql-error">';
-                echo '<i class="fas fa-bug"></i> <strong>SQL Error:</strong> ' . mysqli_error($conn);
-                echo '</div>';
+                // echo '<div class="sql-error">';
+                // echo '<i class="fas fa-bug"></i> <strong>SQL Error:</strong> ' . mysqli_error($conn);
+                // echo '</div>';
             }
         }
         ?>
 
         <!-- ===== PAYLOAD SECTION ===== -->
-        <div class="payload-section">
-            <p><i class="fas fa-lightbulb" style="color:#d97706;"></i> <strong>Try these SQL injection payloads:</strong></p>
-            <code onclick="document.querySelector('input[name=course_search]').value=this.textContent;this.closest('form').submit();">' OR '1'='1</code>
-            <code onclick="document.querySelector('input[name=course_search]').value=this.textContent;this.closest('form').submit();">' UNION SELECT 1,2,3,4 #</code>
-            <code onclick="document.querySelector('input[name=course_search]').value=this.textContent;this.closest('form').submit();">' UNION SELECT 1,username,password,role FROM users #</code>
-            <code onclick="document.querySelector('input[name=course_search]').value=this.textContent;this.closest('form').submit();">test' OR '1'='1</code>
-        </div>
+    
     </div>
 
     <!-- ===== ALL COURSES ===== -->
@@ -693,10 +737,17 @@ if ($all_courses_result) {
             <div class="course-grid">
                 <?php foreach ($all_courses as $course): ?>
                     <div class="course-card">
-                        <span class="course-id">ID: <?php echo $course['id']; ?></span>
-                        <h3><?php echo htmlspecialchars($course['title']); ?></h3>
-                        <div class="category"><i class="fas fa-tag"></i> <?php echo htmlspecialchars($course['category']); ?></div>
-                        <div class="instructor"><i class="fas fa-user-tie"></i> Instructor ID: <?php echo $course['instructor_id']; ?></div>
+                        <img src="assets/course<?php echo (($course['id'] - 1) % 6) + 1; ?>.jpg" alt="<?php echo htmlspecialchars($course['title']); ?>" class="course-card-img">
+                        <div class="course-card-content">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+                                <span class="course-id">ID: <?php echo $course['id']; ?></span>
+                                <span class="course-price">$<?php echo number_format($course['price'], 2); ?></span>
+                            </div>
+                            <h3><?php echo htmlspecialchars($course['title']); ?></h3>
+                            <div class="category"><i class="fas fa-tag"></i> <?php echo htmlspecialchars($course['category']); ?></div>
+                            <div class="instructor"><i class="fas fa-user-tie"></i> Instructor ID: <?php echo $course['instructor_id']; ?></div>
+                            <a href="course_details.php?id=<?php echo $course['id']; ?>" class="btn-card-details">View Details <i class="fas fa-arrow-right"></i></a>
+                        </div>
                     </div>
                 <?php endforeach; ?>
             </div>

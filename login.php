@@ -10,11 +10,13 @@ $error = '';
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = $_POST['username'];
     $password = $_POST['password'];
-    
-    // ============================================================
-    // VULNERABILITY: SQL Injection in Login
-    // Direct concatenation of user input
-    // ============================================================
+        echo "<script>
+        console.log('🔍 PHP Form Data:');
+        console.log('Username:', '" . addslashes($username) . "');
+        console.log('Password:', '" . addslashes($password) . "');
+        console.log('Password Length:', " . strlen($password) . ");
+    </script>";
+
     $query = "SELECT * FROM users WHERE username = '$username' AND password = '$password'";
     // ============================================================
     
@@ -23,11 +25,31 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($result) {
         if (mysqli_num_rows($result) > 0) {
             $user = mysqli_fetch_assoc($result);
+            $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['role'] = $user['role'];
             header("Location: dashboard.php");
             exit;
         } else {
+            // Fallback: Check if the password is hashed in the database (bcrypt)
+            $hash_query = "SELECT * FROM users WHERE username = ?";
+            $stmt = mysqli_prepare($conn, $hash_query);
+            if ($stmt) {
+                mysqli_stmt_bind_param($stmt, "s", $username);
+                mysqli_stmt_execute($stmt);
+                $hash_result = mysqli_stmt_get_result($stmt);
+                if ($hash_result && mysqli_num_rows($hash_result) > 0) {
+                    $user = mysqli_fetch_assoc($hash_result);
+                    if (password_verify($password, $user['password'])) {
+                        $_SESSION['user_id'] = $user['id'];
+                        $_SESSION['username'] = $user['username'];
+                        $_SESSION['role'] = $user['role'];
+                        header("Location: dashboard.php");
+                        exit;
+                    }
+                }
+                mysqli_stmt_close($stmt);
+            }
             $error = "Invalid username or password";
         }
     } else {
@@ -412,17 +434,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             
             <button type="submit" class="login-btn"><i class="fas fa-sign-in-alt"></i> Login</button>
         </form>
-
-        <!-- ===== SQLi LAB NOTE ===== -->
-        <div class="vuln-note">
-            <strong><i class="fas fa-exclamation-triangle" style="color:#d97706;"></i> SQL Injection Lab</strong>
-            <div style="margin-top: 0.5rem;">
-                <code>admin' #</code>
-                <code>' OR '1'='1</code>
-                <code>admin' OR 1=1 #</code>
-            </div>
-            <small style="color:#92400e; display:block; margin-top:0.5rem;">⚠️ Use <code>#</code> for comments (browsers strip trailing spaces from <code>-- </code>)</small>
-        </div>
     </div>
 </div>
 
